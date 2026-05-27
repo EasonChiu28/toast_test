@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>知識王</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0f1a;--surface:#161928;--surface2:#1e2235;
+  --border:#2a2f4a;--text:#e8eaf6;--muted:#7b82a8;
+  --purple:#7c6af5;--purple-light:#a99ef8;
+  --teal:#1abf8c;--teal-light:#5de0b2;
+  --coral:#f5614a;--amber:#f5a623;--green:#4ecb71;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;touch-action:manipulation}
+.screen{display:none;flex-direction:column;align-items:center;padding:24px 16px 20px;height:100vh;overflow-y:auto}
+.screen.active{display:flex}
+
+/* START */
+#start-screen{justify-content:center;gap:20px;background:radial-gradient(ellipse at 50% 30%,#1a1040 0%,var(--bg) 70%)}
+.logo{font-family:'Bebas Neue',cursive;font-size:68px;letter-spacing:4px;background:linear-gradient(135deg,#a99ef8,#5de0b2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.logo-sub{font-size:12px;letter-spacing:6px;color:var(--muted);margin-top:-6px;text-align:center}
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.category-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:380px}
+.cat-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 8px;font-size:13px;color:var(--muted);cursor:pointer;text-align:center;font-family:'Noto Sans TC',sans-serif}
+.cat-btn:active,.cat-btn.selected{border-color:var(--purple-light);color:var(--purple-light);background:rgba(124,106,245,.15)}
+.cat-icon{font-size:22px;display:block;margin-bottom:4px}
+.btn-start{background:linear-gradient(135deg,var(--purple),var(--teal));border:none;border-radius:14px;padding:18px 48px;font-size:18px;font-weight:700;color:#fff;cursor:pointer;width:100%;max-width:320px;font-family:'Noto Sans TC',sans-serif}
+.btn-start:active{transform:scale(0.97)}
+
+/* MATCH */
+#match-screen{justify-content:center;gap:20px;background:radial-gradient(ellipse at 50% 50%,#0a1a2e 0%,var(--bg) 70%)}
+.vs-row{display:flex;align-items:center;gap:16px;width:100%;max-width:380px}
+.player-card{flex:1;background:var(--surface);border-radius:16px;border:1px solid var(--border);padding:16px;text-align:center}
+.player-card.you{border-color:rgba(124,106,245,.5)}
+.player-card.opp{border-color:rgba(26,191,140,.5)}
+.avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 8px;font-weight:700}
+.avatar.you{background:rgba(124,106,245,.2);color:var(--purple-light)}
+.avatar.opp{background:rgba(26,191,140,.2);color:var(--teal-light)}
+.player-name{font-size:14px;font-weight:700}
+.player-rating{font-size:11px;color:var(--muted);margin-top:2px}
+.vs-text{font-family:'Bebas Neue',cursive;font-size:36px;color:var(--amber);flex-shrink:0}
+.match-title{font-family:'Bebas Neue',cursive;font-size:30px;letter-spacing:2px;color:var(--purple-light)}
+.countdown-ring{position:relative;width:80px;height:80px}
+.countdown-ring svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--surface2);stroke-width:6}
+.ring-fg{fill:none;stroke:var(--amber);stroke-width:6;stroke-linecap:round;stroke-dasharray:220;transition:stroke-dashoffset .9s linear}
+.countdown-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:32px;color:var(--amber)}
+
+/* GAME */
+#game-screen{padding:14px;gap:0;justify-content:flex-start}
+.game-header{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:12px}
+.score-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 10px;text-align:center;flex:1}
+.score-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.score-val{font-family:'Bebas Neue',cursive;font-size:28px;line-height:1}
+.score-val.you-color{color:var(--purple-light)}
+.score-val.opp-color{color:var(--teal-light)}
+.timer-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;flex-shrink:0}
+.timer-bar-bg{width:100%;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.timer-bar{height:100%;border-radius:4px;transition:width .1s linear,background .3s}
+.timer-num{font-family:'Bebas Neue',cursive;font-size:22px}
+.progress-row{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:12px}
+.progress-dots{display:flex;gap:4px;flex:1}
+.dot{flex:1;height:6px;border-radius:3px;background:var(--surface2);transition:background .3s}
+.dot.current{background:var(--amber)}
+.dot.correct{background:var(--green)}
+.dot.wrong{background:var(--coral)}
+.q-label{font-size:11px;color:var(--muted);white-space:nowrap}
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;margin-bottom:12px;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),var(--teal))}
+.q-category{font-size:11px;color:var(--purple-light);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.q-text{font-size:16px;font-weight:500;line-height:1.6;color:var(--text)}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:10px}
+.opt-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px 10px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;font-family:'Noto Sans TC',sans-serif;display:flex;align-items:center;gap:8px;line-height:1.4}
+.opt-label{min-width:24px;height:24px;border-radius:7px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0}
+.opt-btn:active:not(:disabled){border-color:var(--purple-light);background:rgba(124,106,245,.1)}
+.opt-btn.correct{border-color:var(--green)!important;background:rgba(78,203,113,.12)!important}
+.opt-btn.correct .opt-label{background:var(--green);color:#fff}
+.opt-btn.wrong{border-color:var(--coral)!important;background:rgba(245,97,74,.12)!important}
+.opt-btn.wrong .opt-label{background:var(--coral);color:#fff}
+.opt-btn:disabled{cursor:default}
+.feedback-bar{height:42px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;font-weight:600;width:100%;margin-bottom:8px}
+.feedback-bar.correct{background:rgba(78,203,113,.15);border:1px solid rgba(78,203,113,.4);color:var(--green)}
+.feedback-bar.wrong{background:rgba(245,97,74,.15);border:1px solid rgba(245,97,74,.4);color:var(--coral)}
+.feedback-bar.hidden{opacity:0;pointer-events:none}
+.points-pop{font-family:'Bebas Neue',cursive;font-size:20px}
+.opp-status{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);width:100%}
+.think-dot{width:5px;height:5px;border-radius:50%;background:var(--teal-light);animation:think .9s ease-in-out infinite}
+.think-dot:nth-child(2){animation-delay:.2s}
+.think-dot:nth-child(3){animation-delay:.4s}
+@keyframes think{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+
+/* RESULT */
+#result-screen{justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 30%,#0e1530 0%,var(--bg) 70%)}
+.result-banner{font-family:'Bebas Neue',cursive;font-size:52px;letter-spacing:3px;text-align:center;line-height:1}
+.result-banner.win{background:linear-gradient(135deg,var(--amber),var(--teal-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.result-banner.lose{color:#ff8a77}
+.result-banner.draw{color:var(--purple-light)}
+.score-compare{display:flex;align-items:center;gap:12px;width:100%;max-width:380px}
+.final-score-card{flex:1;background:var(--surface);border-radius:16px;border:1px solid var(--border);padding:16px;text-align:center}
+.final-score-card.you{border-color:rgba(124,106,245,.5)}
+.final-score-card.opp{border-color:rgba(26,191,140,.4)}
+.final-name{font-size:13px;color:var(--muted);margin-bottom:4px}
+.final-num{font-family:'Bebas Neue',cursive;font-size:48px;line-height:1}
+.final-num.you-color{color:var(--purple-light)}
+.final-num.opp-color{color:var(--teal-light)}
+.final-sep{font-family:'Bebas Neue',cursive;font-size:28px;color:var(--border)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:380px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center}
+.stat-val{font-family:'Bebas Neue',cursive;font-size:24px;color:var(--purple-light)}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.btn-again{background:linear-gradient(135deg,var(--purple),var(--teal));border:none;border-radius:14px;padding:16px 40px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:'Noto Sans TC',sans-serif;width:100%;max-width:320px}
+.btn-again:active{transform:scale(0.97)}
+</style>
+</head>
+<body>
+
+<div id="start-screen" class="screen active">
+  <div style="text-align:center">
+    <div class="logo">知識王</div>
+    <div class="logo-sub">QUIZ BATTLE</div>
+  </div>
+  <div class="hero-badges">
+    <div class="badge">⚡ 速答加分</div>
+    <div class="badge">🧠 10道題目</div>
+    <div class="badge">👥 AI對手</div>
+  </div>
+  <div style="font-size:13px;color:var(--muted)">選擇分類：</div>
+  <div class="category-grid">
+    <div class="cat-btn selected" data-cat="社會科" data-file="questions_social.json"><span class="cat-icon">📚</span>社會科</div>
+    <div class="cat-btn" data-cat="自然科" data-file="questions_nature.json"><span class="cat-icon">🔬</span>自然科</div>
+  </div>
+  <button class="btn-start" id="btn-start">開始配對</button>
+</div>
+
+<div id="match-screen" class="screen">
+  <div class="match-title">配對成功！</div>
+  <div class="vs-row">
+    <div class="player-card you">
+      <div class="avatar you">你</div>
+      <div class="player-name">你</div>
+      <div class="player-rating">⭐ 積分 1200</div>
+    </div>
+    <div class="vs-text">VS</div>
+    <div class="player-card opp">
+      <div class="avatar opp" id="opp-avatar">AI</div>
+      <div class="player-name" id="opp-name">AI 對手</div>
+      <div class="player-rating" id="opp-rating">⭐ 積分 1180</div>
+    </div>
+  </div>
+  <div class="countdown-ring">
+    <svg viewBox="0 0 80 80" width="80" height="80">
+      <circle class="ring-bg" cx="40" cy="40" r="35"/>
+      <circle class="ring-fg" id="ring-fg" cx="40" cy="40" r="35"/>
+    </svg>
+    <div class="countdown-num" id="countdown-num">3</div>
+  </div>
+  <div style="font-size:13px;color:var(--muted)">準備好了嗎？</div>
+</div>
+
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <div class="score-box">
+      <div class="score-label">你</div>
+      <div class="score-val you-color" id="my-score">0</div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-num" id="timer-num">15</div>
+      <div class="timer-bar-bg"><div class="timer-bar" id="timer-bar" style="width:100%;background:var(--green)"></div></div>
+    </div>
+    <div class="score-box">
+      <div class="score-label" id="opp-score-label">AI</div>
+      <div class="score-val opp-color" id="opp-score">0</div>
+    </div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-dots" id="progress-dots"></div>
+    <div class="q-label" id="q-label">1 / 10</div>
+  </div>
+  <div class="question-card">
+    <div class="q-category" id="q-category">載入中</div>
+    <div class="q-text" id="q-text">準備中...</div>
+  </div>
+  <div class="options-grid" id="options-grid"></div>
+  <div class="feedback-bar hidden" id="feedback-bar">
+    <span id="feedback-msg">答對了！</span>
+    <span class="points-pop" id="feedback-pts">+850</span>
+  </div>
+  <div class="opp-status">
+    <div style="display:flex;gap:4px;align-items:center">
+      <div class="think-dot"></div><div class="think-dot"></div><div class="think-dot"></div>
+    </div>
+    <span id="opp-status-text">AI 對手正在作答...</span>
+  </div>
+</div>
+
+<div id="result-screen" class="screen">
+  <div class="result-banner" id="result-banner">勝利！</div>
+  <div class="score-compare">
+    <div class="final-score-card you">
+      <div class="final-name">你</div>
+      <div class="final-num you-color" id="final-my">0</div>
+    </div>
+    <div class="final-sep">:</div>
+    <div class="final-score-card opp">
+      <div class="final-name" id="final-opp-name">AI</div>
+      <div class="final-num opp-color" id="final-opp">0</div>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-val" id="stat-correct">0</div><div class="stat-lbl">答對題數</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-acc">0%</div><div class="stat-lbl">正確率</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-best">0</div><div class="stat-lbl">最高單題分</div></div>
+  </div>
+  <button class="btn-again" id="btn-again">再來一局</button>
+</div>
+
+<script>
+// ╔══════════════════════════════════════╗
+// ║        🎮 遊戲設定（可自由調整）        ║
+// ╚══════════════════════════════════════╝
+const CONFIG = {
+  TIME_LIMIT: 15,      // ⏱ 每題秒數（秒）
+  MAX_POINTS: 1000,    // 🏆 最快答對的最高分
+  MIN_POINTS: 100,     // 📉 最慢答對的最低分（答錯得0分）
+  QUESTIONS_PER_ROUND: 10,  // 📋 每輪題目數量
+};
+// ════════════════════════════════════════
+
+// ════════════════════════════════════════
+// 題庫從外部 JSON 檔案載入
+// 新增題目只需編輯對應的 JSON 檔案，不需修改此程式碼
+// ════════════════════════════════════════
+
+// 目前載入的題庫（由 loadQuestionBank() 填入）
+let QB_LOADED = [];
+
+// 從 JSON 檔案載入題庫
+// 使用 Android Java 橋接讀取 assets 檔案（避免 file:// 的安全限制）
+async function loadQuestionBank(filename) {
+  try {
+    let jsonText = null;
+
+    // 方法一：Android WebView 橋接（正式 App 環境）
+    if (typeof Android !== 'undefined' && Android.loadFile) {
+      jsonText = Android.loadFile(filename);
+    }
+
+    // 方法二：fetch（瀏覽器測試環境備用）
+    if (!jsonText) {
+      const response = await fetch(filename);
+      jsonText = await response.text();
+    }
+
+    if (!jsonText) throw new Error('無法讀取檔案');
+
+    const data = JSON.parse(jsonText);
+    QB_LOADED = data.questions;
+    console.log(`載入題庫：${filename}，共 ${QB_LOADED.length} 題`);
+  } catch (e) {
+    console.error('題庫載入失敗：', e);
+    QB_LOADED = [];
+  }
+}
+
+const OPP_NAMES = ["量子博士","知識女神","閃電學霸","謎題大師","歷史達人"];
+const OPP_RATINGS = [1150,1180,1200,1230,1160];
+const OPP_ACC = [0.60,0.65,0.70,0.75,0.68];
+
+let S = {
+  cat:'社會科', catFile:'questions_social.json', questions:[], current:0,
+  myScore:0, oppScore:0, timerVal:CONFIG.TIME_LIMIT,
+  timerInterval:null, oppTimeout:null, answered:false,
+  correctCount:0, bestPts:0, oppIdx:0, oppName:''
+};
+
+function $(id){ return document.getElementById(id); }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function shuffle(arr){ return [...arr].sort(() => Math.random() - 0.5); }
+
+// 隨機打亂選項，回傳 { shuffledOpts, correctIndex }
+function shuffleOptions(opts) {
+  // opts[0] 永遠是正確答案
+  const correct = opts[0];
+  const shuffled = shuffle(opts);
+  const correctIndex = shuffled.indexOf(correct);
+  return { shuffledOpts: shuffled, correctIndex };
+}
+
+// 分類選擇
+document.querySelectorAll('.cat-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+    S.cat = b.dataset.cat;
+    S.catFile = b.dataset.file;
+  });
+});
+
+$('btn-start').addEventListener('click', async () => {
+  const btn = $('btn-start');
+  btn.textContent = '載入題庫中...';
+  btn.disabled = true;
+  await loadQuestionBank(S.catFile || 'questions_social.json');
+  btn.textContent = '開始配對';
+  btn.disabled = false;
+  if (QB_LOADED.length === 0) {
+    alert('題庫載入失敗，請檢查 JSON 檔案！');
+    return;
+  }
+  startMatch();
+});
+$('btn-again').addEventListener('click', () => showScreen('start-screen'));
+
+function startMatch() {
+  S.oppIdx = Math.floor(Math.random() * OPP_NAMES.length);
+  S.oppName = OPP_NAMES[S.oppIdx];
+  $('opp-name').textContent = S.oppName;
+  $('opp-avatar').textContent = S.oppName[0];
+  $('opp-rating').textContent = '⭐ 積分 ' + OPP_RATINGS[S.oppIdx];
+  showScreen('match-screen');
+  let c = 3;
+  $('countdown-num').textContent = c;
+  $('ring-fg').style.strokeDashoffset = 0;
+  const ci = setInterval(() => {
+    c--;
+    if (c > 0) {
+      $('countdown-num').textContent = c;
+      $('ring-fg').style.strokeDashoffset = (3 - c) * 73.3;
+    } else {
+      $('countdown-num').textContent = 'GO!';
+      clearInterval(ci);
+      setTimeout(startGame, 400);
+    }
+  }, 1000);
+}
+
+function startGame() {
+  const bank = QB_LOADED;
+  // 隨機選題，選項順序與答案索引維持原始考古題設定
+  S.questions = shuffle(bank).slice(0, CONFIG.QUESTIONS_PER_ROUND);
+  S.current = 0; S.myScore = 0; S.oppScore = 0;
+  S.correctCount = 0; S.bestPts = 0;
+  $('opp-score-label').textContent = S.oppName;
+  $('final-opp-name').textContent = S.oppName;
+  buildDots();
+  showScreen('game-screen');
+  loadQ();
+}
+
+function buildDots() {
+  const d = $('progress-dots'); d.innerHTML = '';
+  for (let i = 0; i < CONFIG.QUESTIONS_PER_ROUND; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot'; dot.id = 'dot-' + i;
+    d.appendChild(dot);
+  }
+}
+
+function loadQ() {
+  if (S.current >= CONFIG.QUESTIONS_PER_ROUND) { endGame(); return; }
+  const q = S.questions[S.current];
+  S.answered = false;
+  setDot(S.current, 'current');
+  $('q-label').textContent = (S.current + 1) + ' / ' + CONFIG.QUESTIONS_PER_ROUND;
+  $('q-category').textContent = q.cat;
+  $('q-text').textContent = q.q;
+  const g = $('options-grid'); g.innerHTML = '';
+  // 選項維持原始順序，ans 直接對應正確選項索引
+  ['A','B','C','D'].forEach((lbl, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.innerHTML = `<span class="opt-label">${lbl}</span><span>${q.opts[i]}</span>`;
+    b.addEventListener('click', () => doAnswer(i, q.ans, b));
+    g.appendChild(b);
+  });
+  $('feedback-bar').className = 'feedback-bar hidden';
+  $('opp-status-text').textContent = S.oppName + ' 正在作答...';
+  startTimer(q.ans);
+  scheduleOpp(q.ans);
+}
+
+function startTimer(ans) {
+  clearInterval(S.timerInterval);
+  S.timerVal = CONFIG.TIME_LIMIT;
+  updateTimer();
+  S.timerInterval = setInterval(() => {
+    S.timerVal -= 0.1;
+    if (S.timerVal <= 0) {
+      clearInterval(S.timerInterval);
+      if (!S.answered) onTimeout(ans);
+    }
+    updateTimer();
+  }, 100);
+}
+
+function updateTimer() {
+  const p = Math.max(0, S.timerVal / CONFIG.TIME_LIMIT);
+  $('timer-num').textContent = Math.ceil(S.timerVal);
+  $('timer-bar').style.width = (p * 100) + '%';
+  const c = p > 0.6 ? 'var(--green)' : p > 0.3 ? 'var(--amber)' : 'var(--coral)';
+  $('timer-bar').style.background = c;
+  $('timer-num').style.color = c;
+}
+
+function calcPts(t) {
+  return Math.round(CONFIG.MIN_POINTS + (CONFIG.MAX_POINTS - CONFIG.MIN_POINTS) * (t / CONFIG.TIME_LIMIT));
+}
+
+function scheduleOpp(ans) {
+  clearTimeout(S.oppTimeout);
+  const t = 2 + Math.random() * (CONFIG.TIME_LIMIT - 3);
+  S.oppTimeout = setTimeout(() => {
+    const ok = Math.random() < OPP_ACC[S.oppIdx];
+    const pts = ok ? calcPts(CONFIG.TIME_LIMIT - t) : 0;
+    S.oppScore += pts;
+    $('opp-score').textContent = S.oppScore;
+    $('opp-status-text').textContent = S.oppName + (ok ? ` 答對了！+${pts}分` : ' 答錯了！');
+  }, t * 1000);
+}
+
+function doAnswer(chosen, correct, btn) {
+  if (S.answered) return;
+  S.answered = true;
+  clearInterval(S.timerInterval);
+  clearTimeout(S.oppTimeout);
+  const ok = chosen === correct;
+  const pts = ok ? calcPts(S.timerVal) : 0;
+  document.querySelectorAll('.opt-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === chosen && !ok) b.classList.add('wrong');
+  });
+  if (ok) {
+    S.myScore += pts; S.correctCount++;
+    if (pts > S.bestPts) S.bestPts = pts;
+    $('my-score').textContent = S.myScore;
+  }
+  showFeedback(ok, pts);
+  setDot(S.current, ok ? 'correct' : 'wrong');
+  setTimeout(() => { S.current++; loadQ(); }, 1800);
+}
+
+function onTimeout(correct) {
+  S.answered = true;
+  clearTimeout(S.oppTimeout);
+  document.querySelectorAll('.opt-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+  });
+  showFeedback(false, 0, '⏰ 時間到！');
+  setDot(S.current, 'wrong');
+  setTimeout(() => { S.current++; loadQ(); }, 1800);
+}
+
+function showFeedback(ok, pts, msg) {
+  const bar = $('feedback-bar');
+  bar.className = 'feedback-bar ' + (ok ? 'correct' : 'wrong');
+  $('feedback-msg').textContent = msg || (ok ? '✓ 答對了！' : '✗ 答錯了');
+  $('feedback-pts').textContent = ok ? '+' + pts : '0';
+}
+
+function setDot(i, cls) {
+  const d = $('dot-' + i);
+  if (d) d.className = 'dot ' + cls;
+}
+
+function endGame() {
+  clearInterval(S.timerInterval);
+  clearTimeout(S.oppTimeout);
+  $('final-my').textContent = S.myScore;
+  $('final-opp').textContent = S.oppScore;
+  $('stat-correct').textContent = S.correctCount + '/' + CONFIG.QUESTIONS_PER_ROUND;
+  $('stat-acc').textContent = Math.round(S.correctCount / CONFIG.QUESTIONS_PER_ROUND * 100) + '%';
+  $('stat-best').textContent = S.bestPts;
+  const b = $('result-banner');
+  if (S.myScore > S.oppScore)      { b.textContent = '🏆 勝利！'; b.className = 'result-banner win'; }
+  else if (S.myScore < S.oppScore) { b.textContent = '再接再厲！'; b.className = 'result-banner lose'; }
+  else                              { b.textContent = '平手！';    b.className = 'result-banner draw'; }
+  showScreen('result-screen');
+}
+</script>
+</body>
+</html>

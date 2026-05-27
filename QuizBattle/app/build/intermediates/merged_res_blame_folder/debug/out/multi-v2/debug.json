@@ -1,0 +1,38 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.quizbattle.app-merged_res-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "C:\\Users\\User\\Desktop\\question_winner\\QuizBattle-Android\\QuizBattle\\app\\src\\main\\res\\values\\strings.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "40",
+                        "endOffsets": "91"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\User\\Desktop\\question_winner\\QuizBattle-Android\\QuizBattle\\app\\src\\main\\res\\values\\styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "4",
+                        "endColumns": "12",
+                        "endOffsets": "197"
+                    },
+                    "to": {
+                        "startLines": "3",
+                        "startColumns": "4",
+                        "startOffsets": "96",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "238"
+                    }
+                }
+            ]
+        }
+    ]
+}

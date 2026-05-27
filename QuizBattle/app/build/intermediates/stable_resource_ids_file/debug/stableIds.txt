@@ -1,0 +1,6 @@
+com.quizbattle.app:style/AppTheme = 0x7f050000
+com.quizbattle.app:mipmap/ic_launcher_round = 0x7f030001
+com.quizbattle.app:mipmap/ic_launcher = 0x7f030000
+com.quizbattle.app:layout/activity_main = 0x7f020000
+com.quizbattle.app:string/app_name = 0x7f040000
+com.quizbattle.app:id/webview = 0x7f010000
